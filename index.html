@@ -1,0 +1,1410 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Financial Literacy Quiz</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        :root {
+            --primary-color: #4f46e5;
+            --primary-dark: #4338ca;
+            --secondary-color: #06b6d4;
+            --success-color: #10b981;
+            --error-color: #ef4444;
+            --warning-color: #f59e0b;
+            --bg-color: #f8fafc;
+            --card-bg: #ffffff;
+            --text-primary: #1e293b;
+            --text-secondary: #64748b;
+            --border-color: #e2e8f0;
+            --shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+            --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Inter', -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            color: var(--text-primary);
+            line-height: 1.6;
+        }
+
+        .container {
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 2rem 1rem;
+        }
+
+        /* Screen Management */
+        .screen {
+            display: none;
+            min-height: 100vh;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .screen.active {
+            display: block;
+        }
+
+        @keyframes fadeIn {
+            from {
+                opacity: 0;
+                transform: translateY(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateY(0);
+            }
+        }
+
+        /* Start Screen */
+        .header-section {
+            text-align: center;
+            margin-bottom: 3rem;
+            color: white;
+        }
+
+        .header-icon {
+            font-size: 4rem;
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+
+        @keyframes bounce {
+            0%, 100% {
+                transform: translateY(0);
+            }
+            50% {
+                transform: translateY(-10px);
+            }
+        }
+
+        .header-section h1 {
+            font-size: 2.5rem;
+            font-weight: 700;
+            margin-bottom: 0.5rem;
+        }
+
+        .subtitle {
+            font-size: 1.25rem;
+            opacity: 0.9;
+        }
+
+        .info-card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .info-item {
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            padding: 1.5rem;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .info-item:last-child {
+            border-bottom: none;
+        }
+
+        .info-item i {
+            font-size: 2.5rem;
+            color: var(--primary-color);
+            min-width: 50px;
+        }
+
+        .info-item h3 {
+            font-size: 1.25rem;
+            margin-bottom: 0.25rem;
+            color: var(--text-primary);
+        }
+
+        .info-item p {
+            color: var(--text-secondary);
+            font-size: 0.95rem;
+        }
+
+        /* Buttons */
+        .btn {
+            padding: 0.875rem 2rem;
+            border: none;
+            border-radius: 0.75rem;
+            font-size: 1rem;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-family: inherit;
+            text-decoration: none;
+        }
+
+        .btn-primary {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: var(--primary-dark);
+            transform: translateY(-2px);
+            box-shadow: var(--shadow-lg);
+        }
+
+        .btn-secondary {
+            background: var(--text-secondary);
+            color: white;
+        }
+
+        .btn-secondary:hover {
+            background: var(--text-primary);
+            transform: translateY(-2px);
+        }
+
+        .btn-large {
+            width: 100%;
+            padding: 1.25rem 2rem;
+            font-size: 1.125rem;
+            justify-content: center;
+        }
+
+        /* Progress Bar */
+        .progress-container {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 1.5rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .progress-info {
+            display: flex;
+            justify-content: space-between;
+            margin-bottom: 1rem;
+            font-weight: 600;
+            color: var(--text-primary);
+        }
+
+        .score {
+            color: var(--primary-color);
+        }
+
+        .progress-bar {
+            height: 0.75rem;
+            background: var(--border-color);
+            border-radius: 1rem;
+            overflow: hidden;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, var(--primary-color), var(--secondary-color));
+            transition: width 0.5s ease;
+            border-radius: 1rem;
+        }
+
+        /* Question Card */
+        .question-card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 2.5rem;
+            box-shadow: var(--shadow-lg);
+            animation: slideIn 0.5s ease;
+        }
+
+        @keyframes slideIn {
+            from {
+                opacity: 0;
+                transform: translateX(20px);
+            }
+            to {
+                opacity: 1;
+                transform: translateX(0);
+            }
+        }
+
+        .question-type {
+            display: inline-block;
+            padding: 0.5rem 1rem;
+            background: var(--primary-color);
+            color: white;
+            border-radius: 2rem;
+            font-size: 0.875rem;
+            font-weight: 600;
+            margin-bottom: 1.5rem;
+        }
+
+        .question-text {
+            font-size: 1.5rem;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+            line-height: 1.5;
+        }
+
+        /* Multiple Choice Options */
+        .mc-options {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        .mc-option {
+            padding: 1.25rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.75rem;
+            cursor: pointer;
+            transition: all 0.3s ease;
+            background: white;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+        }
+
+        .mc-option:hover {
+            border-color: var(--primary-color);
+            background: #f0f4ff;
+            transform: translateX(5px);
+        }
+
+        .mc-option.selected {
+            border-color: var(--primary-color);
+            background: #f0f4ff;
+        }
+
+        .mc-option.correct {
+            border-color: var(--success-color);
+            background: #f0fdf4;
+        }
+
+        .mc-option.incorrect {
+            border-color: var(--error-color);
+            background: #fef2f2;
+        }
+
+        .mc-option.disabled {
+            pointer-events: none;
+            opacity: 0.7;
+        }
+
+        .option-letter {
+            width: 40px;
+            height: 40px;
+            border-radius: 50%;
+            background: var(--primary-color);
+            color: white;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-weight: 700;
+            font-size: 1.1rem;
+            flex-shrink: 0;
+        }
+
+        .mc-option.correct .option-letter {
+            background: var(--success-color);
+        }
+
+        .mc-option.incorrect .option-letter {
+            background: var(--error-color);
+        }
+
+        .option-text {
+            flex: 1;
+            font-size: 1rem;
+        }
+
+        /* Short Answer Input */
+        .sa-input {
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+
+        #answerTextarea {
+            width: 100%;
+            padding: 1rem;
+            border: 2px solid var(--border-color);
+            border-radius: 0.75rem;
+            font-family: inherit;
+            font-size: 1rem;
+            resize: vertical;
+            transition: border-color 0.3s ease;
+        }
+
+        #answerTextarea:focus {
+            outline: none;
+            border-color: var(--primary-color);
+        }
+
+        /* Feedback */
+        .feedback {
+            margin-top: 2rem;
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            animation: fadeIn 0.5s ease;
+        }
+
+        .feedback.correct {
+            background: #f0fdf4;
+            border: 2px solid var(--success-color);
+        }
+
+        .feedback.incorrect {
+            background: #fef2f2;
+            border: 2px solid var(--error-color);
+        }
+
+        .feedback.short-answer {
+            background: #f0f9ff;
+            border: 2px solid var(--secondary-color);
+        }
+
+        .feedback-header {
+            display: flex;
+            align-items: center;
+            gap: 0.75rem;
+            margin-bottom: 1rem;
+        }
+
+        .feedback-header i {
+            font-size: 1.75rem;
+        }
+
+        .feedback.correct .feedback-header i {
+            color: var(--success-color);
+        }
+
+        .feedback.incorrect .feedback-header i {
+            color: var(--error-color);
+        }
+
+        .feedback.short-answer .feedback-header i {
+            color: var(--secondary-color);
+        }
+
+        .feedback-header h3 {
+            font-size: 1.25rem;
+        }
+
+        .feedback-content {
+            margin-bottom: 1.5rem;
+        }
+
+        .correct-answer,
+        .explanation,
+        .sample-answer {
+            margin-bottom: 1rem;
+        }
+
+        .correct-answer strong,
+        .explanation strong,
+        .sample-answer strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .correct-answer p,
+        .explanation p,
+        .sample-answer p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Results Screen */
+        .results-card {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 3rem 2rem;
+            text-align: center;
+            box-shadow: var(--shadow-lg);
+        }
+
+        .results-icon {
+            font-size: 5rem;
+            color: var(--warning-color);
+            margin-bottom: 1rem;
+            animation: bounce 2s infinite;
+        }
+
+        .results-card h1 {
+            font-size: 2.5rem;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+        }
+
+        .score-display {
+            margin-bottom: 2rem;
+        }
+
+        .final-score {
+            font-size: 4rem;
+            font-weight: 700;
+            color: var(--primary-color);
+            line-height: 1;
+        }
+
+        .percentage {
+            font-size: 2rem;
+            color: var(--text-secondary);
+            margin-top: 0.5rem;
+        }
+
+        .performance-message {
+            font-size: 1.25rem;
+            padding: 1.5rem;
+            background: var(--bg-color);
+            border-radius: 0.75rem;
+            margin-bottom: 2rem;
+            color: var(--text-primary);
+        }
+
+        .score-breakdown {
+            background: var(--bg-color);
+            padding: 1.5rem;
+            border-radius: 0.75rem;
+            margin-bottom: 2rem;
+        }
+
+        .score-breakdown h3 {
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .breakdown-item {
+            display: flex;
+            justify-content: space-between;
+            padding: 0.75rem 0;
+            border-bottom: 1px solid var(--border-color);
+        }
+
+        .breakdown-item:last-child {
+            border-bottom: none;
+        }
+
+        .breakdown-item span:last-child {
+            font-weight: 600;
+            color: var(--primary-color);
+        }
+
+        .button-group {
+            display: flex;
+            gap: 1rem;
+            justify-content: center;
+        }
+
+        /* Review Screen */
+        .review-header {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            margin-bottom: 2rem;
+            box-shadow: var(--shadow);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .review-header h1 {
+            font-size: 2rem;
+            color: var(--text-primary);
+        }
+
+        .review-content {
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .review-item {
+            background: var(--card-bg);
+            border-radius: 1rem;
+            padding: 2rem;
+            box-shadow: var(--shadow);
+        }
+
+        .review-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 1rem;
+            padding-bottom: 1rem;
+            border-bottom: 2px solid var(--border-color);
+        }
+
+        .review-question-num {
+            font-weight: 700;
+            color: var(--primary-color);
+        }
+
+        .review-result {
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            font-weight: 600;
+        }
+
+        .review-result.correct {
+            color: var(--success-color);
+        }
+
+        .review-result.incorrect {
+            color: var(--error-color);
+        }
+
+        .review-result.short-answer {
+            color: var(--secondary-color);
+        }
+
+        .review-question {
+            font-size: 1.125rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            color: var(--text-primary);
+        }
+
+        .review-answer,
+        .review-correct,
+        .review-explanation {
+            margin-bottom: 1rem;
+        }
+
+        .review-answer strong,
+        .review-correct strong,
+        .review-explanation strong {
+            display: block;
+            margin-bottom: 0.5rem;
+            color: var(--text-primary);
+        }
+
+        .review-answer p,
+        .review-correct p,
+        .review-explanation p {
+            color: var(--text-secondary);
+            line-height: 1.6;
+        }
+
+        /* Responsive Design */
+        @media (max-width: 768px) {
+            .container {
+                padding: 1rem;
+            }
+
+            .header-section h1 {
+                font-size: 2rem;
+            }
+
+            .question-card {
+                padding: 1.5rem;
+            }
+
+            .question-text {
+                font-size: 1.25rem;
+            }
+
+            .results-card {
+                padding: 2rem 1rem;
+            }
+
+            .results-card h1 {
+                font-size: 2rem;
+            }
+
+            .final-score {
+                font-size: 3rem;
+            }
+
+            .button-group {
+                flex-direction: column;
+            }
+
+            .btn {
+                width: 100%;
+                justify-content: center;
+            }
+
+            .review-header {
+                flex-direction: column;
+                gap: 1rem;
+                text-align: center;
+            }
+
+            .review-header h1 {
+                font-size: 1.5rem;
+            }
+        }
+    </style>
+</head>
+<body>
+    <!-- Start Screen -->
+    <div id="startScreen" class="screen active">
+        <div class="container">
+            <div class="header-section">
+                <i class="fas fa-coins header-icon"></i>
+                <h1>Financial Literacy Quiz</h1>
+                <p class="subtitle">Test Your Financial Knowledge</p>
+            </div>
+            
+            <div class="info-card">
+                <div class="info-item">
+                    <i class="fas fa-question-circle"></i>
+                    <div>
+                        <h3>20 Questions</h3>
+                        <p>10 Multiple Choice + 10 Short Answer</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-clock"></i>
+                    <div>
+                        <h3>No Time Limit</h3>
+                        <p>Take your time to think</p>
+                    </div>
+                </div>
+                <div class="info-item">
+                    <i class="fas fa-graduation-cap"></i>
+                    <div>
+                        <h3>Instant Feedback</h3>
+                        <p>Learn as you go</p>
+                    </div>
+                </div>
+            </div>
+
+            <button class="btn btn-primary btn-large" onclick="startQuiz()">
+                <i class="fas fa-play"></i> Start Quiz
+            </button>
+        </div>
+    </div>
+
+    <!-- Quiz Screen -->
+    <div id="quizScreen" class="screen">
+        <div class="container">
+            <!-- Progress Bar -->
+            <div class="progress-container">
+                <div class="progress-info">
+                    <span>Question <span id="currentQuestion">1</span> of <span id="totalQuestions">20</span></span>
+                    <span class="score">Score: <span id="currentScore">0</span>/<span id="maxScore">20</span></span>
+                </div>
+                <div class="progress-bar">
+                    <div class="progress-fill" id="progressFill"></div>
+                </div>
+            </div>
+
+            <!-- Question Card -->
+            <div class="question-card">
+                <div class="question-type" id="questionType"></div>
+                <h2 class="question-text" id="questionText"></h2>
+                
+                <!-- Multiple Choice Options -->
+                <div id="mcOptions" class="mc-options"></div>
+                
+                <!-- Short Answer Input -->
+                <div id="saInput" class="sa-input" style="display: none;">
+                    <textarea id="answerTextarea" placeholder="Type your answer here..." rows="5"></textarea>
+                    <button class="btn btn-primary" onclick="submitShortAnswer()">
+                        <i class="fas fa-check"></i> Submit Answer
+                    </button>
+                </div>
+
+                <!-- Feedback Section -->
+                <div id="feedback" class="feedback" style="display: none;">
+                    <div class="feedback-header">
+                        <i class="fas fa-check-circle" id="feedbackIcon"></i>
+                        <h3 id="feedbackTitle"></h3>
+                    </div>
+                    <div class="feedback-content">
+                        <div class="correct-answer" id="correctAnswerSection" style="display: none;">
+                            <strong>Correct Answer:</strong>
+                            <p id="correctAnswerText"></p>
+                        </div>
+                        <div class="explanation">
+                            <strong>Explanation:</strong>
+                            <p id="explanationText"></p>
+                        </div>
+                        <div class="sample-answer" id="sampleAnswerSection" style="display: none;">
+                            <strong>Sample Answer:</strong>
+                            <p id="sampleAnswerText"></p>
+                        </div>
+                    </div>
+                    <button class="btn btn-primary" onclick="nextQuestion()">
+                        <i class="fas fa-arrow-right"></i> Next Question
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Results Screen -->
+    <div id="resultsScreen" class="screen">
+        <div class="container">
+            <div class="results-card">
+                <i class="fas fa-trophy results-icon"></i>
+                <h1>Quiz Complete!</h1>
+                
+                <div class="score-display">
+                    <div class="final-score">
+                        <span id="finalScore">0</span>/<span id="finalMaxScore">20</span>
+                    </div>
+                    <div class="percentage" id="percentage">0%</div>
+                </div>
+
+                <div class="performance-message" id="performanceMessage"></div>
+
+                <div class="score-breakdown">
+                    <h3>Score Breakdown</h3>
+                    <div class="breakdown-item">
+                        <span>Multiple Choice Questions</span>
+                        <span id="mcScore">0/10</span>
+                    </div>
+                    <div class="breakdown-item">
+                        <span>Short Answer Questions</span>
+                        <span id="saScore">0/10</span>
+                    </div>
+                </div>
+
+                <div class="button-group">
+                    <button class="btn btn-primary" onclick="restartQuiz()">
+                        <i class="fas fa-redo"></i> Try Again
+                    </button>
+                    <button class="btn btn-secondary" onclick="reviewAnswers()">
+                        <i class="fas fa-list"></i> Review Answers
+                    </button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Review Screen -->
+    <div id="reviewScreen" class="screen">
+        <div class="container">
+            <div class="review-header">
+                <h1><i class="fas fa-list-check"></i> Answer Review</h1>
+                <button class="btn btn-secondary" onclick="backToResults()">
+                    <i class="fas fa-arrow-left"></i> Back to Results
+                </button>
+            </div>
+            
+            <div id="reviewContent" class="review-content"></div>
+        </div>
+    </div>
+
+    <script>
+        // Financial Literacy Quiz Questions
+        const quizQuestions = [
+            // MULTIPLE CHOICE QUESTIONS (1-10)
+            {
+                id: 1,
+                type: "multiple-choice",
+                question: "What is the most accurate description of compound interest?",
+                options: [
+                    "Interest is only applied to the principal amount",
+                    "Interest is applied to both the principal and accumulated interest, allowing money to grow faster over time",
+                    "It's a method that guarantees losses",
+                    "Only the same amount increases every day"
+                ],
+                correctAnswer: 1,
+                explanation: "Compound interest is a structure where 'interest on interest' is applied to both principal and accumulated interest. This creates exponential growth over time, which is why starting to invest early is so important.",
+                source: "Interest on interest concept"
+            },
+            {
+                id: 2,
+                type: "multiple-choice",
+                question: "What best describes the general difference between saving and investing?",
+                options: [
+                    "Saving has high returns and high risk",
+                    "Investing is safe with almost no returns",
+                    "Saving is relatively safe but has lower returns, while investing has higher return potential but also carries risk",
+                    "Saving and investing are exactly the same"
+                ],
+                correctAnswer: 2,
+                explanation: "Saving typically involves keeping money in low-risk accounts (like savings accounts) with guaranteed but modest returns. Investing involves putting money into assets that could grow more but also carry the risk of loss. Understanding this trade-off between risk and return is fundamental to financial planning."
+            },
+            {
+                id: 3,
+                type: "multiple-choice",
+                question: "What does the phrase 'higher risk can lead to higher expected returns' mean?",
+                options: [
+                    "Higher risk guarantees you'll make money",
+                    "Higher risk also means higher possibility of loss",
+                    "Higher risk reduces the chance of scams",
+                    "Lower risk leads to higher returns"
+                ],
+                correctAnswer: 1,
+                explanation: "The risk-return relationship means that investments offering potentially higher returns usually come with greater risk of losing money. It's not a guarantee of profit - higher risk means both gains AND losses could be larger. This is why diversification and understanding your risk tolerance are important."
+            },
+            {
+                id: 4,
+                type: "multiple-choice",
+                question: "Why would money (paper bills) have little use on a deserted island?",
+                options: [
+                    "Because paper bills aren't waterproof",
+                    "Money's value exists because people accept it as a medium of exchange through 'social agreement'",
+                    "Because money can always be exchanged for gold",
+                    "Because money always has zero value"
+                ],
+                correctAnswer: 1,
+                explanation: "Money is valuable because society collectively agrees to accept it as payment for goods and services. On a deserted island with no other people, there's no one to trade with, so money loses its purpose. What matters there would be actual useful items like food, tools, or shelter - things with intrinsic value."
+            },
+            {
+                id: 5,
+                type: "multiple-choice",
+                question: "Why might the same white T-shirt cost much more when it has a logo on it?",
+                options: [
+                    "Logos make the cotton better quality",
+                    "People are willing to pay more for brand recognition, prestige, and perceived scarcity",
+                    "Logo T-shirts don't have taxes",
+                    "Logo T-shirt prices are set by law"
+                ],
+                correctAnswer: 1,
+                explanation: "Brand value, reputation, marketing, and perceived status can significantly increase what people are willing to pay for essentially the same physical product. This demonstrates how market value isn't just about production cost - it's also about perceived value, branding, and consumer psychology."
+            },
+            {
+                id: 6,
+                type: "multiple-choice",
+                question: "What is the most accurate description of inflation?",
+                options: [
+                    "Prices generally decrease over time and money becomes more valuable",
+                    "Prices generally increase, and the amount you can buy with the same money decreases",
+                    "Bank interest rates become 0%",
+                    "Foreign currencies disappear"
+                ],
+                correctAnswer: 1,
+                explanation: "Inflation is the general increase in prices over time, which means your money's purchasing power decreases. For example, if inflation is 3% per year, something that costs $100 today will cost about $103 next year. This is why saving money without any returns means you're actually losing purchasing power over time.",
+                source: "Overall price increase and currency purchasing power decline"
+            },
+            {
+                id: 7,
+                type: "multiple-choice",
+                question: "Which statement about Bitcoin is most accurate?",
+                options: [
+                    "It must go through a bank to be sent",
+                    "The government fixes its price",
+                    "It's a digital currency (system) designed to allow peer-to-peer (P2P) direct transfers over a network without intermediaries like banks",
+                    "It only exists as paper currency"
+                ],
+                correctAnswer: 2,
+                explanation: "Bitcoin was created as a decentralized digital currency that allows direct peer-to-peer transactions without needing banks or financial intermediaries. It uses blockchain technology to record transactions. However, its price is not fixed and can be very volatile, and it comes with risks and regulatory considerations.",
+                source: "Direct transfer between parties without going through financial institutions (P2P electronic cash)"
+            },
+            {
+                id: 8,
+                type: "multiple-choice",
+                question: "Which type of coin is designed to 'maintain stable value' (e.g., pegged to the dollar)?",
+                options: [
+                    "Bitcoin",
+                    "Stablecoin",
+                    "Barter",
+                    "Seashell currency"
+                ],
+                correctAnswer: 1,
+                explanation: "Stablecoins are cryptocurrencies designed to maintain a stable value by being pegged to another asset, usually a fiat currency like the US dollar. For example, a stablecoin might always be worth $1. This is different from cryptocurrencies like Bitcoin, which can fluctuate dramatically in value.",
+                source: "Stablecoins are linked to specific assets (fiat currency, etc.) to aim for price stability"
+            },
+            {
+                id: 9,
+                type: "multiple-choice",
+                question: "When you choose to 'invest in stocks' with $500 instead of 'buying an iPad', what concept describes what you gave up (the iPad you didn't buy, or the stock investment you didn't make)?",
+                options: [
+                    "Tax",
+                    "Opportunity cost",
+                    "Exchange rate",
+                    "Dividend"
+                ],
+                correctAnswer: 1,
+                explanation: "Opportunity cost is the value of the next best alternative you give up when making a choice. If you choose to invest $500, your opportunity cost is the iPad and the enjoyment you would have gotten from it. If you choose the iPad, your opportunity cost is the potential investment returns. Understanding opportunity cost helps you make better financial decisions.",
+                source: "Opportunity cost = value of the next best alternative foregone"
+            },
+            {
+                id: 10,
+                type: "multiple-choice",
+                question: "In budgeting, what do we typically call 'money that goes out almost consistently every month (e.g., rent)'?",
+                options: [
+                    "Variable expenses",
+                    "Fixed expenses",
+                    "Impulse purchase",
+                    "Investment return"
+                ],
+                correctAnswer: 1,
+                explanation: "Fixed expenses are costs that stay relatively constant each month, like rent, insurance premiums, or subscription services. Variable expenses change based on usage or circumstances, like groceries, entertainment, or utilities. Understanding the difference helps in creating realistic budgets and identifying where you might be able to cut costs.",
+                source: "Fixed expenses are relatively constant; variable expenses change with usage/circumstances"
+            },
+
+            // SHORT ANSWER QUESTIONS (11-20)
+            {
+                id: 11,
+                type: "short-answer",
+                question: "Why do people say 'time is important in investing'? Explain in 2-3 sentences using the concept of compound interest.",
+                sampleAnswer: "Compound interest means that interest earns interest over time, creating exponential growth. The longer you invest, the more time your money has to compound and grow. Starting early allows even small investments to grow significantly because the accumulated interest itself starts earning returns.",
+                explanation: "The power of compound interest increases dramatically with time. For example, if you invest $1,000 at 7% annual return, in 10 years you'll have about $1,967, but in 30 years you'll have about $7,612. That's why starting to invest early - even with small amounts - can be more valuable than investing larger amounts later in life."
+            },
+            {
+                id: 12,
+                type: "short-answer",
+                question: "List one advantage and one disadvantage each for both 'saving' and 'investing'.",
+                sampleAnswer: "Saving advantages: Safe and predictable, money is readily accessible. Saving disadvantages: Low returns, may lose value to inflation.\n\nInvesting advantages: Potential for higher returns, can build wealth over time. Investing disadvantages: Risk of loss, money may not be immediately accessible, requires research and knowledge.",
+                explanation: "Understanding the pros and cons of each helps you decide how to allocate your money. Generally, it's wise to have some savings for emergencies (liquid, safe money) and some investments for long-term growth (willing to take calculated risks). The right balance depends on your age, goals, and risk tolerance."
+            },
+            {
+                id: 13,
+                type: "short-answer",
+                question: "List two actions you can take to avoid scams/fraud in investing.",
+                sampleAnswer: "1. Research and verify information from multiple reliable sources before investing\n2. Be skeptical of offers that seem too good to be true (promises of guaranteed high returns with no risk)\n3. Only invest through regulated, reputable platforms and companies\n4. Never share personal financial information or passwords\n5. Check official registrations and reviews",
+                explanation: "Investment scams often promise unrealistic returns with little or no risk. Red flags include pressure to invest quickly, unsolicited offers, guarantees of high returns, and requests for unusual payment methods. Always take time to research, consult with trusted adults or professionals, and remember: if it sounds too good to be true, it probably is."
+            },
+            {
+                id: 14,
+                type: "short-answer",
+                question: "What does 'money's value is based on social agreement' mean? Explain with an example.",
+                sampleAnswer: "Money only works as currency because everyone in society agrees to accept it in exchange for goods and services. For example, a $20 bill is just paper, but it has value because stores, employers, and others agree it's worth $20. If society stopped accepting it, the paper would become worthless. This social agreement and trust in the currency system is what gives money its value.",
+                explanation: "This concept explains why different societies use different currencies and why currency can lose value (like in hyperinflation when trust breaks down). Historically, various items have served as money - shells, beads, precious metals - all depending on collective agreement. Modern fiat currency (not backed by gold) particularly relies on government stability and public confidence."
+            },
+            {
+                id: 15,
+                type: "short-answer",
+                question: "If inflation occurs, what happens to the 'real value' of your allowance (same amount)? Explain with reasoning in 2 sentences.",
+                sampleAnswer: "When inflation occurs, prices rise, so the same amount of allowance can buy fewer things than before. For example, if you receive $10 allowance and inflation is 5%, you can now buy what would have cost $9.50 last year, meaning your money's purchasing power (real value) has decreased.",
+                explanation: "This is why it's important to not just save money under a mattress, but to invest or put it in accounts that earn interest. If your money earns less than the inflation rate, you're actually losing purchasing power over time, even though the number of dollars stays the same.",
+                source: "When prices rise, purchasing power falls"
+            },
+            {
+                id: 16,
+                type: "short-answer",
+                question: "List two reasons why the same hamburger (or same product) might have different prices in different countries.",
+                sampleAnswer: "1. Labor costs differ - wages vary significantly between countries\n2. Exchange rates affect the value of money\n3. Transportation and import costs vary by location\n4. Rent and real estate prices differ\n5. Taxes and regulations vary by country\n6. Cost of raw materials and ingredients\n7. Local supply and demand conditions",
+                explanation: "The Big Mac Index is actually a real economic tool that compares burger prices globally to understand purchasing power! Prices reflect local economic conditions - a hamburger might cost $5 in the US but $8 in Switzerland (high wages, expensive rent) or $2 in India (lower costs, different market conditions)."
+            },
+            {
+                id: 17,
+                type: "short-answer",
+                question: "In the situation 'Should I buy new sneakers for $200 now, or save/invest it?', explain what the opportunity cost would be based on your choice.",
+                sampleAnswer: "If I choose to buy the sneakers, my opportunity cost is the potential investment returns and future purchasing power that $200 could have grown into. If I choose to save/invest, my opportunity cost is the immediate enjoyment and use of the sneakers now, plus any deals that might expire. The best choice depends on my needs (do I need shoes?) and priorities (short-term happiness vs. long-term wealth building).",
+                explanation: "Good financial decision-making involves weighing opportunity costs. Questions to ask: Do I really need this now? Will this purchase still matter to me in a year? Could this money serve me better elsewhere? There's no always-right answer - sometimes the experience or needed item is worth more than the investment returns - but being conscious of the trade-offs leads to better choices.",
+                source: "Value of the next best alternative"
+            },
+            {
+                id: 18,
+                type: "short-answer",
+                question: "Why can delayed gratification help with investing or study habits? Explain in 2-3 sentences.",
+                sampleAnswer: "Delayed gratification is the ability to resist immediate rewards for larger future benefits. In investing, this means not spending money now so it can grow over time through compound interest. In studying, it means choosing homework over immediate entertainment, leading to better grades and future opportunities. This skill is crucial for long-term success because the biggest rewards often require patience and sacrifice in the short term.",
+                explanation: "The famous 'marshmallow experiment' showed that children who could delay gratification (wait to eat a marshmallow to get two later) tended to have better life outcomes. In finance, this translates to saving and investing instead of spending impulsively, which builds wealth over time. It's not about never enjoying yourself - it's about making conscious choices about when to spend and when to wait for bigger rewards."
+            },
+            {
+                id: 19,
+                type: "short-answer",
+                question: "Explain the difference between assets and liabilities from a 'cash flow (money in/money out)' perspective.",
+                sampleAnswer: "An asset is something that puts money in your pocket or increases in value - like a rental property that generates income, stocks that pay dividends, or skills that earn you money. A liability is something that takes money out of your pocket - like a car loan payment, credit card debt, or expenses that don't generate returns. The key is: assets create positive cash flow, liabilities create negative cash flow.",
+                explanation: "This concept, popularized by Robert Kiyosaki, helps clarify what truly builds wealth. For example, a house you live in is often considered an asset, but from a cash flow perspective, it costs you money (mortgage, maintenance, taxes) without generating income, so it acts more like a liability. A house you rent out, however, generates rental income and is a true asset. Building wealth means acquiring things that generate income or appreciate in value, not just things that cost money to maintain."
+            },
+            {
+                id: 20,
+                type: "short-answer",
+                question: "If you were creating a monthly budget, provide one example for each category:\n(1) Income (allowance/part-time job, etc.)\n(2) Fixed expenses\n(3) Variable expenses\n(4) Saving/Investing",
+                sampleAnswer: "(1) Income: $200/month from allowance and part-time job\n(2) Fixed expenses: $30 phone plan subscription\n(3) Variable expenses: $50 for entertainment, snacks, and hanging out with friends\n(4) Saving/Investing: $50 into savings account for college/future goals\n\nThis budget would leave $70 for other variable expenses or additional savings.",
+                explanation: "Creating a budget is a fundamental financial skill. The key is to track all money coming in and going out, ensure expenses don't exceed income, and prioritize saving (many experts recommend the 50/30/20 rule: 50% needs, 30% wants, 20% savings). Even as a student with limited income, practicing budgeting builds lifelong habits. Apps and spreadsheets can help track spending and identify where your money actually goes versus where you think it goes."
+            }
+        ];
+
+        // Quiz State Management
+        let currentQuestionIndex = 0;
+        let score = 0;
+        let mcScore = 0;
+        let saScore = 0;
+        let userAnswers = [];
+
+        // Screen Management
+        function showScreen(screenId) {
+            document.querySelectorAll('.screen').forEach(screen => {
+                screen.classList.remove('active');
+            });
+            document.getElementById(screenId).classList.add('active');
+        }
+
+        // Start Quiz
+        function startQuiz() {
+            currentQuestionIndex = 0;
+            score = 0;
+            mcScore = 0;
+            saScore = 0;
+            userAnswers = [];
+            showScreen('quizScreen');
+            loadQuestion();
+        }
+
+        // Load Question
+        function loadQuestion() {
+            const question = quizQuestions[currentQuestionIndex];
+            
+            // Update progress
+            document.getElementById('currentQuestion').textContent = currentQuestionIndex + 1;
+            document.getElementById('totalQuestions').textContent = quizQuestions.length;
+            document.getElementById('currentScore').textContent = score;
+            document.getElementById('maxScore').textContent = quizQuestions.length;
+            
+            const progressPercent = ((currentQuestionIndex) / quizQuestions.length) * 100;
+            document.getElementById('progressFill').style.width = progressPercent + '%';
+            
+            // Update question type badge
+            const questionType = document.getElementById('questionType');
+            if (question.type === 'multiple-choice') {
+                questionType.textContent = '📝 Multiple Choice';
+                questionType.style.background = '#4f46e5';
+            } else {
+                questionType.textContent = '✍️ Short Answer';
+                questionType.style.background = '#06b6d4';
+            }
+            
+            // Update question text
+            document.getElementById('questionText').textContent = question.question;
+            
+            // Hide feedback
+            document.getElementById('feedback').style.display = 'none';
+            
+            // Load appropriate question type
+            if (question.type === 'multiple-choice') {
+                loadMultipleChoice(question);
+            } else {
+                loadShortAnswer(question);
+            }
+        }
+
+        // Load Multiple Choice Question
+        function loadMultipleChoice(question) {
+            document.getElementById('mcOptions').style.display = 'flex';
+            document.getElementById('saInput').style.display = 'none';
+            
+            const optionsContainer = document.getElementById('mcOptions');
+            optionsContainer.innerHTML = '';
+            
+            question.options.forEach((option, index) => {
+                const optionDiv = document.createElement('div');
+                optionDiv.className = 'mc-option';
+                optionDiv.onclick = () => selectAnswer(index);
+                
+                const letter = String.fromCharCode(65 + index);
+                
+                optionDiv.innerHTML = `
+                    <div class="option-letter">${letter}</div>
+                    <div class="option-text">${option}</div>
+                `;
+                
+                optionsContainer.appendChild(optionDiv);
+            });
+        }
+
+        // Load Short Answer Question
+        function loadShortAnswer(question) {
+            document.getElementById('mcOptions').style.display = 'none';
+            document.getElementById('saInput').style.display = 'flex';
+            document.getElementById('answerTextarea').value = '';
+            document.getElementById('answerTextarea').disabled = false;
+            document.querySelector('#saInput button').disabled = false;
+        }
+
+        // Select Multiple Choice Answer
+        function selectAnswer(selectedIndex) {
+            const question = quizQuestions[currentQuestionIndex];
+            const options = document.querySelectorAll('.mc-option');
+            
+            // Disable all options
+            options.forEach(opt => opt.classList.add('disabled'));
+            
+            // Check if answer is correct
+            const isCorrect = selectedIndex === question.correctAnswer;
+            
+            // Mark selected answer
+            options[selectedIndex].classList.add(isCorrect ? 'correct' : 'incorrect');
+            
+            // Show correct answer if wrong
+            if (!isCorrect) {
+                options[question.correctAnswer].classList.add('correct');
+            }
+            
+            // Update score
+            if (isCorrect) {
+                score++;
+                mcScore++;
+            }
+            
+            // Store user answer
+            userAnswers.push({
+                questionId: question.id,
+                type: question.type,
+                userAnswer: selectedIndex,
+                correctAnswer: question.correctAnswer,
+                isCorrect: isCorrect
+            });
+            
+            // Show feedback
+            showFeedback(isCorrect, question, selectedIndex);
+        }
+
+        // Submit Short Answer
+        function submitShortAnswer() {
+            const answer = document.getElementById('answerTextarea').value.trim();
+            
+            if (answer.length < 10) {
+                alert('Please provide a more detailed answer (at least 10 characters).');
+                return;
+            }
+            
+            const question = quizQuestions[currentQuestionIndex];
+            
+            // For short answer, we give points for attempting
+            score++;
+            saScore++;
+            
+            // Store user answer
+            userAnswers.push({
+                questionId: question.id,
+                type: question.type,
+                userAnswer: answer,
+                isCorrect: true
+            });
+            
+            // Disable textarea and button
+            document.getElementById('answerTextarea').disabled = true;
+            document.querySelector('#saInput button').disabled = true;
+            
+            // Show feedback
+            showShortAnswerFeedback(question, answer);
+        }
+
+        // Show Feedback for Multiple Choice
+        function showFeedback(isCorrect, question, selectedIndex) {
+            const feedbackDiv = document.getElementById('feedback');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const correctAnswerSection = document.getElementById('correctAnswerSection');
+            const correctAnswerText = document.getElementById('correctAnswerText');
+            const explanationText = document.getElementById('explanationText');
+            const sampleAnswerSection = document.getElementById('sampleAnswerSection');
+            
+            // Reset classes
+            feedbackDiv.className = 'feedback';
+            feedbackDiv.classList.add(isCorrect ? 'correct' : 'incorrect');
+            
+            // Update icon and title
+            if (isCorrect) {
+                feedbackIcon.className = 'fas fa-check-circle';
+                feedbackTitle.textContent = 'Correct! Well done! 🎉';
+            } else {
+                feedbackIcon.className = 'fas fa-times-circle';
+                feedbackTitle.textContent = 'Not quite right';
+            }
+            
+            // Show correct answer if wrong
+            if (!isCorrect) {
+                correctAnswerSection.style.display = 'block';
+                const correctLetter = String.fromCharCode(65 + question.correctAnswer);
+                correctAnswerText.textContent = `${correctLetter}. ${question.options[question.correctAnswer]}`;
+            } else {
+                correctAnswerSection.style.display = 'none';
+            }
+            
+            // Show explanation
+            explanationText.textContent = question.explanation;
+            
+            // Hide sample answer for MC
+            sampleAnswerSection.style.display = 'none';
+            
+            // Show feedback
+            feedbackDiv.style.display = 'block';
+            
+            // Update score display
+            document.getElementById('currentScore').textContent = score;
+        }
+
+        // Show Feedback for Short Answer
+        function showShortAnswerFeedback(question, userAnswer) {
+            const feedbackDiv = document.getElementById('feedback');
+            const feedbackIcon = document.getElementById('feedbackIcon');
+            const feedbackTitle = document.getElementById('feedbackTitle');
+            const correctAnswerSection = document.getElementById('correctAnswerSection');
+            const explanationText = document.getElementById('explanationText');
+            const sampleAnswerSection = document.getElementById('sampleAnswerSection');
+            const sampleAnswerText = document.getElementById('sampleAnswerText');
+            
+            // Reset classes
+            feedbackDiv.className = 'feedback short-answer';
+            
+            // Update icon and title
+            feedbackIcon.className = 'fas fa-lightbulb';
+            feedbackTitle.textContent = 'Thank you for your answer! 💡';
+            
+            // Hide correct answer section
+            correctAnswerSection.style.display = 'none';
+            
+            // Show explanation
+            explanationText.textContent = question.explanation;
+            
+            // Show sample answer
+            sampleAnswerSection.style.display = 'block';
+            sampleAnswerText.textContent = question.sampleAnswer;
+            
+            // Show feedback
+            feedbackDiv.style.display = 'block';
+            
+            // Update score display
+            document.getElementById('currentScore').textContent = score;
+        }
+
+        // Next Question
+        function nextQuestion() {
+            currentQuestionIndex++;
+            
+            if (currentQuestionIndex < quizQuestions.length) {
+                loadQuestion();
+            } else {
+                showResults();
+            }
+        }
+
+        // Show Results
+        function showResults() {
+            showScreen('resultsScreen');
+            
+            const percentage = Math.round((score / quizQuestions.length) * 100);
+            
+            document.getElementById('finalScore').textContent = score;
+            document.getElementById('finalMaxScore').textContent = quizQuestions.length;
+            document.getElementById('percentage').textContent = percentage + '%';
+            document.getElementById('mcScore').textContent = `${mcScore}/10`;
+            document.getElementById('saScore').textContent = `${saScore}/10`;
+            
+            // Performance message
+            const performanceMessage = document.getElementById('performanceMessage');
+            let message = '';
+            let icon = '';
+            
+            if (percentage >= 90) {
+                message = '🌟 Outstanding! You have excellent financial literacy knowledge!';
+                icon = 'fa-trophy';
+            } else if (percentage >= 75) {
+                message = '🎯 Great job! You have a solid understanding of financial concepts!';
+                icon = 'fa-medal';
+            } else if (percentage >= 60) {
+                message = '👍 Good effort! Keep learning to strengthen your financial knowledge!';
+                icon = 'fa-thumbs-up';
+            } else {
+                message = '📚 Keep studying! Financial literacy is a journey - you\'re on the right path!';
+                icon = 'fa-book';
+            }
+            
+            performanceMessage.textContent = message;
+            document.querySelector('.results-icon').className = `fas ${icon} results-icon`;
+        }
+
+        // Restart Quiz
+        function restartQuiz() {
+            showScreen('startScreen');
+        }
+
+        // Review Answers
+        function reviewAnswers() {
+            showScreen('reviewScreen');
+            
+            const reviewContent = document.getElementById('reviewContent');
+            reviewContent.innerHTML = '';
+            
+            userAnswers.forEach((userAnswer, index) => {
+                const question = quizQuestions.find(q => q.id === userAnswer.questionId);
+                
+                const reviewItem = document.createElement('div');
+                reviewItem.className = 'review-item';
+                
+                let resultHTML = '';
+                let answerHTML = '';
+                let correctHTML = '';
+                
+                if (question.type === 'multiple-choice') {
+                    const resultClass = userAnswer.isCorrect ? 'correct' : 'incorrect';
+                    const resultIcon = userAnswer.isCorrect ? 'fa-check-circle' : 'fa-times-circle';
+                    const resultText = userAnswer.isCorrect ? 'Correct' : 'Incorrect';
+                    
+                    resultHTML = `
+                        <div class="review-result ${resultClass}">
+                            <i class="fas ${resultIcon}"></i>
+                            <span>${resultText}</span>
+                        </div>
+                    `;
+                    
+                    const userLetter = String.fromCharCode(65 + userAnswer.userAnswer);
+                    answerHTML = `
+                        <div class="review-answer">
+                            <strong>Your Answer:</strong>
+                            <p>${userLetter}. ${question.options[userAnswer.userAnswer]}</p>
+                        </div>
+                    `;
+                    
+                    if (!userAnswer.isCorrect) {
+                        const correctLetter = String.fromCharCode(65 + userAnswer.correctAnswer);
+                        correctHTML = `
+                            <div class="review-correct">
+                                <strong>Correct Answer:</strong>
+                                <p>${correctLetter}. ${question.options[userAnswer.correctAnswer]}</p>
+                            </div>
+                        `;
+                    }
+                } else {
+                    resultHTML = `
+                        <div class="review-result short-answer">
+                            <i class="fas fa-lightbulb"></i>
+                            <span>Answered</span>
+                        </div>
+                    `;
+                    
+                    answerHTML = `
+                        <div class="review-answer">
+                            <strong>Your Answer:</strong>
+                            <p>${userAnswer.userAnswer}</p>
+                        </div>
+                    `;
+                    
+                    correctHTML = `
+                        <div class="review-correct">
+                            <strong>Sample Answer:</strong>
+                            <p>${question.sampleAnswer}</p>
+                        </div>
+                    `;
+                }
+                
+                reviewItem.innerHTML = `
+                    <div class="review-item-header">
+                        <span class="review-question-num">Question ${index + 1}</span>
+                        ${resultHTML}
+                    </div>
+                    <div class="review-question">${question.question}</div>
+                    ${answerHTML}
+                    ${correctHTML}
+                    <div class="review-explanation">
+                        <strong>Explanation:</strong>
+                        <p>${question.explanation}</p>
+                    </div>
+                `;
+                
+                reviewContent.appendChild(reviewItem);
+            });
+        }
+
+        // Back to Results
+        function backToResults() {
+            showScreen('resultsScreen');
+        }
+
+        // Initialize on page load
+        document.addEventListener('DOMContentLoaded', () => {
+            showScreen('startScreen');
+        });
+    </script>
+</body>
+</html>
